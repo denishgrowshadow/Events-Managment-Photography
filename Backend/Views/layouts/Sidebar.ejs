@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Responsive Admin Panel</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        /* Body and overall layout */
+        body {
+            margin: 0;
+            background-color: #f0f2f5;
+            padding-left: 260px;
+            /* sidebar width */
+            transition: padding-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #343a40 0%, #23272b 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+            box-shadow: 3px 0 8px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+            z-index: 1040;
+            transition: transform 0.3s ease;
+        }
+
+        /* Sidebar hide logic */
+        .sidebar.hide {
+            transform: translateX(-100%);
+        }
+
+        /* Sidebar links */
+        .sidebar h4 {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            letter-spacing: 1.2px;
+            user-select: none;
+        }
+
+        .sidebar .nav-link {
+            color: #cfd8dc;
+            padding: 14px 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 6px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: #495057;
+            color: #fff;
+            text-decoration: none;
+            box-shadow: inset 4px 0 0 #0d6efd;
+        }
+
+        /* Navbar */
+        .navbar {
+            z-index: 1050;
+            left: 260px;
+            right: 0;
+            transition: left 0.3s ease;
+            background-color: white !important;
+            box-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
+        }
+
+        .navbar-toggler {
+            border: none;
+            background: transparent;
+            color: #343a40;
+        }
+
+        .navbar-toggler-icon {
+            color: #343a40;
+        }
+
+        /* Content */
+        .content-wrapper {
+            padding: 30px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+            background-color: #fff;
+            box-shadow: 0 0 15px rgb(0 0 0 / 0.05);
+        }
+
+        /* Sidebar Toggle Button*/
+        #sidebarToggle {
+            background-color: #a1454c; 
+            color: white;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 22px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        #sidebarToggle:hover {
+            background-color: #2c291b;
+            transform: scale(1.1); 
+        }
+
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            body {
+                padding-left: 0 !important;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                height: 100vh;
+                box-shadow: 3px 0 12px rgba(0, 0, 0, 0.3);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .navbar {
+                left: 0 !important;
+            }
+
+            .navbar-toggler {
+                display: inline-block;
+            }
+
+            .content-wrapper {
+                margin-left: 0 !important;
+                padding: 15px;
+            }
+
+            /* Overlay for sidebar when open */
+            #overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: 100vw;
+                background-color: rgba(0, 0, 0, 0.4);
+                z-index: 1030;
+                transition: opacity 0.3s ease;
+            }
+
+            #overlay.show {
+                display: block;
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar">
+        <h4>Admin Panel</h4>
+        <nav class="nav flex-column px-1">
+            <a href="/admin/dashboard" class="nav-link active"><span class="icon">🏠</span> Dashboard</a>
+            <a href="/admin/manageuser" class="nav-link"><span class="icon">👤</span> Manage Users</a>
+            <a href="#" class="nav-link"><span class="icon">📅</span> Manage Events</a>
+            <a href="#" class="nav-link"><span class="icon">🧾</span> Registrations</a>
+            <a href="#" class="nav-link"><span class="icon">⚙️</span> Settings</a>
+            <form action="/logout" class="mt-auto">
+                <button class="nav-link text-danger w-100 border-0 bg-transparent text-start">
+                    <span class="icon">🚪</span> Logout
+                </button>
+            </form>
+        </nav>
+    </nav>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-fluid">
+            <button id="sidebarToggle" aria-label="Toggle sidebar">&#9776;</button>
+            <a class="navbar-brand ms-2" href="/admin/dashboard">Dashboard</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
+                <ul class="navbar-nav mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">🔔 Notifications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">👤 Profile</a>
+                    </li>
+                    <form action="/logout" class="mt-2 d-inline">
+                        <button type="submit" class="btn btn-link nav-link text-danger p-0">
+                            🚪 Logout
+                        </button>
+                    </form>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Overlay for mobile -->
+    <div id="overlay"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        // Toggle sidebar visibility for small screens
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        });
+
+        // Close sidebar when clicking the overlay
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+        });
+    </script>
+</body>
+
+</html>
